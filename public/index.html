@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SolPay Any — Pay With Any Solana Token + Beginner Safety Check</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --soft: #f1f5f9;
+      --border: #e2e8f0;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --green: #059669;
+      --green-bg: #ecfdf5;
+      --yellow: #d97706;
+      --yellow-bg: #fffbeb;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --purple: #7c3aed;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background:
+        radial-gradient(900px 360px at 12% 0%, rgba(16, 185, 129, 0.09), transparent 60%),
+        radial-gradient(800px 340px at 90% 0%, rgba(124, 58, 237, 0.08), transparent 60%),
+        var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 24px 24px 48px; }
+    .nav {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+      padding: 14px 20px; background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04); margin-bottom: 22px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .mark {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #7c3aed);
+      color: #fff; font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: 16px;
+    }
+    .brand h1 { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { font-size: 12.5px; color: var(--muted); }
+    .pills { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: var(--soft); color: var(--muted); border: 1px solid var(--border); text-decoration: none;
+    }
+    .pill.live { background: var(--green-bg); color: var(--green); border-color: #a7f3d0; }
+
+    .hero-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 22px; margin-bottom: 22px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 24px 26px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
+    .card .sub { font-size: 13.5px; color: var(--muted); margin-bottom: 18px; }
+
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .input {
+      width: 100%; height: 44px; padding: 0 14px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: #fff; color: var(--ink);
+      font-size: 14.5px; outline: none;
+    }
+    .input:focus { border-color: var(--green); }
+    .input.mono { font-family: var(--mono); font-size: 13px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .token-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+    .tok-btn {
+      padding: 10px 8px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--soft);
+      cursor: pointer; text-align: center; transition: all 0.14s ease;
+    }
+    .tok-btn strong { display: block; font-size: 14px; color: var(--ink); }
+    .tok-btn span { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; font-family: var(--mono); }
+    .tok-btn.active { background: var(--green-bg); border-color: var(--green); }
+    .tok-btn.active strong { color: var(--green); }
+
+    .btn-primary {
+      width: 100%; height: 46px; border-radius: 13px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+      font-size: 15px; font-weight: 800; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+    }
+
+    .receipt {
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      padding: 18px; border-radius: 16px; background: var(--soft); border: 1px solid var(--border);
+    }
+    .pay-big { font-size: 32px; font-weight: 900; letter-spacing: -0.03em; color: var(--ink); margin: 4px 0; }
+    .pay-sub { font-size: 13.5px; color: var(--muted); margin-bottom: 14px; }
+    .qr-box {
+      background: #fff; padding: 14px; border-radius: 16px; border: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06); margin-bottom: 14px;
+    }
+    .uri-box {
+      width: 100%; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid var(--border);
+      font-family: var(--mono); font-size: 11.5px; color: #475569; word-break: break-all; text-align: left;
+      margin-bottom: 10px;
+    }
+    .blink-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+      background: #f5f3ff; color: var(--purple); border: 1px solid #ddd6fe; font-size: 12px; font-weight: 700;
+    }
+
+    .safety-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .safety-chips { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 16px; }
+    .chip {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--soft);
+      font-size: 12.5px; font-weight: 700; color: var(--ink); cursor: pointer;
+    }
+    .chip.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .overall-banner {
+      padding: 16px 18px; border-radius: 14px; margin-bottom: 16px; border: 1.5px solid transparent;
+    }
+    .overall-banner.green { background: var(--green-bg); border-color: #6ee7b7; }
+    .overall-banner.yellow { background: var(--yellow-bg); border-color: #fcd34d; }
+    .overall-banner.red { background: var(--red-bg); border-color: #fca5a5; }
+    .overall-banner h3 { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+    .overall-banner p { font-size: 13.5px; color: #334155; }
+
+    .lights-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .light-card {
+      padding: 16px 18px; border-radius: 14px; background: var(--soft); border: 1px solid var(--border);
+    }
+    .light-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .lamp { width: 13px; height: 13px; border-radius: 50%; flex-shrink: 0; }
+    .lamp.green { background: #10b981; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2); }
+    .lamp.yellow { background: #f59e0b; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2); }
+    .lamp.red { background: #ef4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.2); }
+    .light-q { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .light-a { font-size: 15.5px; font-weight: 800; margin-bottom: 6px; color: var(--ink); }
+    .light-d { font-size: 13px; line-height: 1.45; color: #475569; }
+
+    .footer {
+      margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: var(--muted);
+    }
+    .footer a { color: var(--green); font-weight: 700; text-decoration: none; }
+    @media (max-width: 920px) { .hero-grid, .lights-grid { grid-template-columns: 1fr; } .token-grid { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav">
+      <div class="brand">
+        <div class="mark">SP</div>
+        <div>
+          <h1>SolPay Any</h1>
+          <p>Pay any USD bill with any Solana coin + plain-English safety checks</p>
+        </div>
+      </div>
+      <div class="pills">
+        <span class="pill live" id="slotPill">Solana Mainnet · Live</span>
+        <a class="pill" href="/api/actions/pay?usd=18.5&token=SOL" target="_blank">Solana Actions / Blink JSON</a>
+        <a class="pill live" href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">Powered by CoinGecko</a>
+      </div>
+    </nav>
+
+    <div class="hero-grid">
+      <!-- Left: Checkout Builder -->
+      <section class="card">
+        <h2>1. Pay-With-Any-Token Checkout</h2>
+        <p class="sub">Enter a USD bill and choose any Solana coin—live CoinGecko pricing calculates the exact payment &amp; Solana Pay QR.</p>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Bill Amount (USD)</label>
+            <input id="usdInput" class="input" type="number" step="0.5" min="0.5" value="18.50" />
+          </div>
+          <div class="field">
+            <label>Merchant / Label</label>
+            <input id="labelInput" class="input" value="SolPay Coffee Bar" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Recipient Solana Wallet Address</label>
+          <input id="recipientInput" class="input mono" value="vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg" />
+        </div>
+
+        <div class="field">
+          <label>Choose Coin to Pay With (Live CoinGecko USD Rates)</label>
+          <div class="token-grid" id="tokenGrid"></div>
+        </div>
+
+        <button id="genBtn" class="btn-primary">Generate Live Solana Pay QR &amp; Blink</button>
+      </section>
+
+      <!-- Right: Live QR Receipt -->
+      <section class="card">
+        <h2>Instant Solana Pay QR &amp; Shareable Blink</h2>
+        <p class="sub">Scan with Phantom or Solflare mobile, or share the Solana Actions Blink link anywhere.</p>
+        <div class="receipt" id="receiptBox">Generating live Solana Pay checkout...</div>
+      </section>
+    </div>
+
+    <!-- Bottom: Plain-English Beginner Token Safety Companion -->
+    <section class="card">
+      <h2>2. Plain-English Token Safety Check ("Before You Buy")</h2>
+      <p class="sub">Zero crypto jargon—live Solana on-chain permissions + CoinGecko market depth translated into 3 simple traffic lights.</p>
+
+      <div class="safety-bar">
+        <input id="safetyInput" class="input mono" style="flex:1; min-width:260px;" value="JUP" placeholder="Type a coin (SOL, JUP, BONK, WIF) or paste any Solana mint..." />
+        <button id="safetyBtn" class="btn-primary" style="width:auto; padding:0 24px;">Check Safety</button>
+      </div>
+      <div class="safety-chips" id="safetyChips">
+        <button class="chip active" data-q="JUP">JUP</button>
+        <button class="chip" data-q="SOL">SOL</button>
+        <button class="chip" data-q="USDC">USDC</button>
+        <button class="chip" data-q="BONK">BONK</button>
+        <button class="chip" data-q="WIF">WIF</button>
+        <button class="chip" data-q="RAY">RAY</button>
+      </div>
+
+      <div id="safetyResult">Checking live Solana &amp; CoinGecko safety signals...</div>
+    </section>
+
+    <footer class="footer">
+      <div><strong>SolPay Any</strong> · Built for Long Tail Solana / CoinGecko Hackathon (Track 3: Consumer Apps)</div>
+      <div>Live prices &amp; liquidity <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">Powered by CoinGecko</a> · Solana Pay &amp; Actions (Blinks) compatible</div>
+    </footer>
+  </div>
+
+  <script>
+    let selectedToken = 'SOL';
+    let liveTokens = [];
+
+    function fmtRate(v) {
+      if (!v) return '$—';
+      if (v >= 1) return '$' + v.toFixed(2);
+      if (v >= 0.001) return '$' + v.toFixed(4);
+      return '$' + v.toExponential(2);
+    }
+
+    function renderTokenGrid() {
+      const grid = document.getElementById('tokenGrid');
+      grid.innerHTML = liveTokens.map((t) => `
+        <button class="tok-btn ${t.symbol === selectedToken ? 'active' : ''}" data-sym="${t.symbol}">
+          <strong>${t.symbol}</strong>
+          <span>${fmtRate(t.priceUsd)}</span>
+        </button>
+      `).join('');
+      grid.querySelectorAll('.tok-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          selectedToken = b.dataset.sym;
+          renderTokenGrid();
+          generateCheckout();
+        });
+      });
+    }
+
+    async function generateCheckout() {
+      const payload = {
+        usdAmount: Number(document.getElementById('usdInput').value || 18.5),
+        label: document.getElementById('labelInput').value,
+        recipient: document.getElementById('recipientInput').value,
+        tokenSymbol: selectedToken,
+      };
+      const r = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const d = await r.json();
+      const box = document.getElementById('receiptBox');
+      if (!r.ok) {
+        box.innerHTML = `<div style="color:#dc2626;font-weight:700">${d.error}</div>`;
+        return;
+      }
+      box.innerHTML = `
+        <span class="blink-badge">Solana Pay Spec · Live CoinGecko Rate</span>
+        <div class="pay-big">${d.tokenAmount.toLocaleString()} ${d.tokenSymbol}</div>
+        <div class="pay-sub">≈ $${d.usdAmount.toFixed(2)} USD · 1 ${d.tokenSymbol} = ${fmtRate(d.tokenPriceUsd)} · To ${d.label}</div>
+        <div class="qr-box">${d.qrSvg}</div>
+        <div class="uri-box"><strong>Solana Pay URI:</strong><br/>${d.solanaPayUri}</div>
+        <div class="uri-box"><strong>Shareable Blink Action URL:</strong><br/>${d.blinkUrl}</div>
+      `;
+    }
+
+    async function runSafety(q) {
+      document.getElementById('safetyInput').value = q;
+      document.querySelectorAll('#safetyChips .chip').forEach((c) => {
+        c.classList.toggle('active', c.dataset.q.toLowerCase() === q.toLowerCase());
+      });
+      const r = await fetch('/api/safety?query=' + encodeURIComponent(q));
+      const d = await r.json();
+      const el = document.getElementById('safetyResult');
+      if (!r.ok) {
+        el.innerHTML = `<div class="overall-banner red"><h3>Couldn't check token</h3><p>${d.error}</p></div>`;
+        return;
+      }
+      const c = d.card;
+      const cls = c.overallGrade.toLowerCase();
+      el.innerHTML = `
+        <div class="overall-banner ${cls}">
+          <h3>${c.headline} · ${fmtRate(c.priceUsd)} (${c.change24hPct >= 0 ? '+' : ''}${c.change24hPct.toFixed(2)}% 24h)</h3>
+          <p>${c.summary}</p>
+        </div>
+        <div class="lights-grid">
+          ${c.lights.map((l) => `
+            <div class="light-card">
+              <div class="light-top">
+                <span class="lamp ${l.status.toLowerCase()}"></span>
+                <span class="light-q">${l.question}</span>
+              </div>
+              <div class="light-a">${l.answer}</div>
+              <div class="light-d">${l.detail}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    document.getElementById('genBtn').addEventListener('click', generateCheckout);
+    document.getElementById('safetyBtn').addEventListener('click', () => runSafety(document.getElementById('safetyInput').value));
+    document.querySelectorAll('#safetyChips .chip').forEach((c) => {
+      c.addEventListener('click', () => runSafety(c.dataset.q));
+    });
+
+    (async () => {
+      const r = await fetch('/api/rates');
+      const data = await r.json();
+      if (data.slot) {
+        document.getElementById('slotPill').textContent = `Solana Mainnet · Slot ${data.slot.toLocaleString()}`;
+      }
+      liveTokens = data.tokens || [];
+      renderTokenGrid();
+      await Promise.all([generateCheckout(), runSafety('JUP')]);
+    })();
+  </script>
+</body>
+</html>
